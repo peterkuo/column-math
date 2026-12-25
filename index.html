@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f3eb">
+  <meta name="description" content="Column Math Pad — an offline Muji-style graph paper tool for vertical addition, subtraction borrowing, staggered multiplication, and step-by-step long division.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Column Math Pad">
+  <meta property="og:description" content="Practice place-value column arithmetic offline: one-tap borrow slashes for 1000 − 237, staggered multiplication rows, and lit long-division steps.">
+  <title>Column Math Pad</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 id="appTitle" class="brand-title">Column Math Pad</h1>
+        <small id="version" class="version-stamp" dir="ltr"></small>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="Arithmetic controls">
+      <div class="op-tabs" role="tablist" aria-label="Operations">
+        <button id="opSub" type="button" class="op-tab" role="tab" data-op="sub" aria-selected="true">
+          <span class="op-sym" aria-hidden="true">−</span><span data-text="opSub">Sub</span>
+        </button>
+        <button id="opAdd" type="button" class="op-tab" role="tab" data-op="add" aria-selected="false">
+          <span class="op-sym" aria-hidden="true">+</span><span data-text="opAdd">Add</span>
+        </button>
+        <button id="opMul" type="button" class="op-tab" role="tab" data-op="mul" aria-selected="false">
+          <span class="op-sym" aria-hidden="true">×</span><span data-text="opMul">Mul</span>
+        </button>
+        <button id="opDiv" type="button" class="op-tab" role="tab" data-op="div" aria-selected="false">
+          <span class="op-sym" aria-hidden="true">÷</span><span data-text="opDiv">Div</span>
+        </button>
+      </div>
+      <div class="quick-actions">
+        <button id="newBtn" type="button" class="chip-btn" data-text="actNew">New</button>
+        <button id="customBtn" type="button" class="chip-btn" data-text="actCustom" aria-haspopup="dialog">Custom</button>
+        <button id="blocksToggle" type="button" class="chip-btn" data-text="actBlocks" aria-pressed="false" aria-controls="blocksPanel">Blocks</button>
+        <button id="shareBtn" type="button" class="chip-btn chip-accent" data-text="actShare">Share</button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+      <section class="notebook-card" aria-label="Column math worksheet">
+        <div class="sheet-meta">
+          <div id="equationBadge" class="equation-badge" dir="ltr">1000 − 237</div>
+          <div class="sheet-mini-actions">
+            <button id="undoBtn" type="button" class="mini-btn" data-text="actUndo" disabled>Undo</button>
+            <button id="hintBtn" type="button" class="mini-btn" data-text="actHint">Step</button>
+            <button id="revealBtn" type="button" class="mini-btn" data-text="actReveal">Answer</button>
+            <button id="resetBtn" type="button" class="mini-btn mini-danger" data-text="actReset">Reset</button>
+          </div>
+        </div>
+
+        <div id="divLamps" class="div-lamps" hidden aria-live="polite"></div>
+
+        <div id="boardWrap" class="board-wrap" dir="ltr">
+          <div id="board" class="board"></div>
+        </div>
+
+        <p id="statusBar" class="status-bar" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="keypad-card" aria-label="Number pad">
+        <div class="keypad-grid" dir="ltr">
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button id="backBtn" type="button" class="key-btn key-muted" aria-label="Backspace">⌫</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button id="checkBtn" type="button" class="key-btn key-primary" data-text="actCheck">Check</button>
+        </div>
+        <div class="nav-keys" dir="ltr">
+          <button id="prevCellBtn" type="button" class="nav-btn" aria-label="Previous cell">←</button>
+          <button id="nextCellBtn" type="button" class="nav-btn" aria-label="Next cell">→</button>
+        </div>
+      </aside>
+    </div>
+
+    <section id="blocksPanel" class="blocks-panel" hidden aria-labelledby="blocksHeading">
+      <div class="blocks-header">
+        <h2 id="blocksHeading" data-text="blocksTitle">Base-10 Blocks</h2>
+        <div id="blocksActions" class="blocks-actions"></div>
+      </div>
+      <p id="blocksNote" class="blocks-note"></p>
+      <div id="blocksCanvas" class="blocks-canvas" dir="ltr"></div>
+    </section>
+  </main>
+
+  <dialog id="customDialog" aria-labelledby="customTitle">
+    <form id="customForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="customTitle" data-text="customTitle">Custom Problem</h2>
+        <button id="customClose" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <label class="field">
+        <span data-text="customOp">Operation</span>
+        <select id="customOp">
+          <option value="sub" data-text="opSub">Sub</option>
+          <option value="add" data-text="opAdd">Add</option>
+          <option value="mul" data-text="opMul">Mul</option>
+          <option value="div" data-text="opDiv">Div</option>
+        </select>
+      </label>
+      <div class="field-pair">
+        <label class="field">
+          <span data-text="customFirst">First number</span>
+          <input id="customA" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="customSecond">Second number</span>
+          <input id="customB" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off">
+        </label>
+      </div>
+      <p id="customError" class="form-error" role="alert" hidden></p>
+      <div class="preset-block">
+        <span class="preset-label" data-text="customPresets">Quick classics</span>
+        <div id="presetList" class="preset-list" dir="ltr"></div>
+      </div>
+      <div class="dialog-actions">
+        <button id="customCancel" type="button" class="chip-btn" data-text="close">Close</button>
+        <button id="customApply" type="submit" class="chip-btn chip-accent" data-text="customApply">Apply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="prefTitle">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="prefSound">Tactile pencil &amp; chime sound</span>
+        <input id="prefSound" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="prefColors">Place-value column colors</span>
+        <input id="prefColors" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="prefLabels">Place-value column labels</span>
+        <input id="prefLabels" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="prefAutoMove">Auto-advance cursor</span>
+        <input id="prefAutoMove" type="checkbox" checked>
+      </label>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="guideTitle">Quick Guide</h3>
+      <p id="guideBorrow" class="guide-p"></p>
+      <p id="guideMul" class="guide-p"></p>
+      <p id="guideDiv" class="guide-p"></p>
+      <p id="guideShare" class="guide-p"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="column-math.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=column-math&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span id="errorBannerText" data-text="errorFallback">Something went wrong. Your progress is safe.</span>
+    <button id="errorReloadBtn" type="button" class="chip-btn" data-text="errorReload">Reload</button>
+  </div>
+</body>
+</html>
