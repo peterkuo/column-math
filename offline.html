@@ -33,6 +33,7 @@
   --pv3: #39487a; --pv3-bg: #eef0f8; --pv3-bd: #bdc5de; /* Thousands 千 */
   --pv4: #6a425c; --pv4-bg: #f6eef3; --pv4-bd: #d5bacb; /* 10-Thousands 萬 */
   --pv5: #455259; --pv5-bg: #f0f3f4; --pv5-bd: #c2ccd1; /* 100-Thousands 十萬 */
+  --pv6: #5b4b3a; --pv6-bg: #f4f1ec; --pv6-bd: #d1c5b6; /* Millions 百萬 */
 
   --top-gap: 40px;
   --cell-size: clamp(2.45rem, 11.4vw, 3.65rem);
@@ -286,22 +287,9 @@ button:active:not(:disabled) {
 .sheet-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.equation-badge {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 1.02rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #f1eee4;
-  border: 1px solid var(--line);
-  letter-spacing: 0.02em;
-  user-select: text;
 }
 
 .sheet-mini-actions {
@@ -429,6 +417,7 @@ button:active:not(:disabled) {
 .pv-3 { --pc: var(--pv3); --pc-bg: var(--pv3-bg); --pc-bd: var(--pv3-bd); }
 .pv-4 { --pc: var(--pv4); --pc-bg: var(--pv4-bg); --pc-bd: var(--pv4-bd); }
 .pv-5 { --pc: var(--pv5); --pc-bg: var(--pv5-bg); --pc-bd: var(--pv5-bd); }
+.pv-6 { --pc: var(--pv6); --pc-bg: var(--pv6-bg); --pc-bd: var(--pv6-bd); }
 
 .pv-head {
   color: var(--pc);
@@ -1094,6 +1083,11 @@ dialog::backdrop {
   accent-color: var(--accent);
 }
 
+.pref-lang select {
+  min-height: 44px;
+  padding: 0 10px;
+}
+
 .guide-p {
   margin: 0 0 8px;
   font-size: 0.92rem;
@@ -1244,9 +1238,12 @@ footer {
 footer summary { color: var(--accent); cursor: pointer; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Non-layout-shifting Toast */
+/* Non-layout-shifting Top-Layer Toast */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -1289,6 +1286,20 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 430px) {
   :root {
     --cell-size: clamp(2.15rem, 11.8vw, 2.95rem);
+  }
+  .shell {
+    gap: 8px;
+  }
+  .notebook-card {
+    padding: 10px 10px 10px;
+    gap: 8px;
+  }
+  .keypad-card {
+    padding: 10px;
+    gap: 6px;
+  }
+  .key-btn {
+    min-height: 46px;
   }
   .board {
     column-gap: 3px;
@@ -1335,7 +1346,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <small id="version" class="version-stamp" dir="ltr"></small>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1359,14 +1369,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <button id="newBtn" type="button" class="chip-btn" data-text="actNew">New</button>
         <button id="customBtn" type="button" class="chip-btn" data-text="actCustom" aria-haspopup="dialog">Custom</button>
         <button id="blocksToggle" type="button" class="chip-btn" data-text="actBlocks" aria-pressed="false" aria-controls="blocksPanel">Blocks</button>
-        <button id="shareBtn" type="button" class="chip-btn chip-accent" data-text="actShare">Share</button>
+        <button id="shareBtn" type="button" class="chip-btn" data-text="actShare">Share</button>
       </div>
     </nav>
 
     <div class="workspace">
       <section class="notebook-card" aria-label="Column math worksheet">
         <div class="sheet-meta">
-          <div id="equationBadge" class="equation-badge" dir="ltr">1000 − 237</div>
           <div class="sheet-mini-actions">
             <button id="undoBtn" type="button" class="mini-btn" data-text="actUndo" disabled>Undo</button>
             <button id="hintBtn" type="button" class="mini-btn" data-text="actHint">Step</button>
@@ -1461,6 +1470,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     <section class="help-section">
       <h3 data-text="prefTitle">Preferences</h3>
+      <label class="pref-row pref-lang">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
       <label class="pref-row">
         <span data-text="prefSound">Tactile pencil &amp; chime sound</span>
         <input id="prefSound" type="checkbox" checked>
@@ -1519,13 +1532,13 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
   <div id="errorBanner" class="error-banner" role="alert" hidden>
     <span id="errorBannerText" data-text="errorFallback">Something went wrong. Your progress is safe.</span>
     <button id="errorReloadBtn" type="button" class="chip-btn" data-text="errorReload">Reload</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1650,7 +1663,12 @@ const messages = {
     "guideDiv": "Long division: Watch the **Divide · Multiply · Subtract · Compare · Drop** lamps light up as you work through each cycle.",
     "guideShare": "Custom link: Tap **Share** to copy a link containing the current problem (URL hash) so students open the exact same sheet offline or online.",
     "errorFallback": "Something went wrong. Your progress is safe.",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Share {a} into {b} equal groups. Solve to reveal each group.",
+    "statusCheckBorrow": "Check if you forgot to borrow from the left column first! Tap a top digit to slash & borrow.",
+    "statusCheckCarry": "Check if you forgot to add a carry! Tap the carry box above the column.",
+    "statusSwitchedUndo": "Switched problem. Tap Undo to return to your previous work."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1771,7 +1789,12 @@ const messages = {
     "guideDiv": "長除法：跟著上方 **商・乘・減・比・落** 亮燈步驟，一步步填完就能看懂除法結構。",
     "guideShare": "分享出題：按 **分享** 會複製含題目參數的網址（URL Hash），貼給學生就能直接打開同一題練習。",
     "errorFallback": "發生未預期的錯誤，可重新載入恢復。",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "placeMillions": "百萬",
+    "blocksDivNoteMasked": "把 {a} 平分成 {b} 份，算完就會揭曉每份與餘數。",
+    "statusCheckBorrow": "先檢查上方是否忘了向隔壁借位再減喔！點上方數字就能劃記。",
+    "statusCheckCarry": "先檢查上方是否忘了加上進位喔！點上方進位格試試看。",
+    "statusSwitchedUndo": "已切換題目，按「復原」可回到上一題進度。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1892,7 +1915,12 @@ const messages = {
     "guideDiv": "长除法：跟着 **商・乘・减・比・落** 亮灯步骤一步步完成。",
     "guideShare": "分享出题：点击 **分享** 复制包含题目参数的链接（URL Hash）。",
     "errorFallback": "发生错误，可重新加载恢复。",
-    "errorReload": "重新加载"
+    "errorReload": "重新加载",
+    "placeMillions": "百万",
+    "blocksDivNoteMasked": "把 {a} 平分成 {b} 份，算完后会揭晓每份与余数。",
+    "statusCheckBorrow": "先检查上方是否忘了向隔壁借位再减！点上方数字就能划记。",
+    "statusCheckCarry": "先检查上方是否忘了加上进位！点上方进位格试试看。",
+    "statusSwitchedUndo": "已切换题目，点“撤销”可回到上一题进度。"
   },
   "ja": {
     "name": "日本語",
@@ -2013,7 +2041,12 @@ const messages = {
     "guideDiv": "わり算：**立て・かけ・ひく・比・おろ**のランプに合わせて進めます。",
     "guideShare": "共有：**共有**を押すと問題付き URL をコピーできます。",
     "errorFallback": "エラーが発生しました。再読み込みしてください。",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "placeMillions": "百万",
+    "blocksDivNoteMasked": "{a} を {b} つのグループに均等に分けます。解くと結果が表示されます。",
+    "statusCheckBorrow": "上のくり下がりを忘れていませんか？上の数字をタップして印をつけましょう。",
+    "statusCheckCarry": "上のくり上がりを忘れていませんか？上のマスをタップして確認しましょう。",
+    "statusSwitchedUndo": "問題を切り替えました。「戻す」で前の途中経過に戻れます。"
   },
   "ko": {
     "name": "한국어",
@@ -2134,7 +2167,12 @@ const messages = {
     "guideDiv": "나눗셈: **몫·곱·차·비교·내림** 램프를 따라 진행하세요.",
     "guideShare": "공유: **공유**로 현재 문제 링크를 복사합니다.",
     "errorFallback": "문제가 발생했습니다. 새로고침하세요.",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "placeMillions": "백만",
+    "blocksDivNoteMasked": "{a}을(를) {b}개의 같은 묶음으로 나눕니다. 풀면 결과가 공개됩니다.",
+    "statusCheckBorrow": "위에서 받아내림 표시를 잊지 않았나요? 위 숫자를 눌러 표시해 보세요.",
+    "statusCheckCarry": "위에서 받아올림을 잊지 않았나요? 위쪽 받아올림 칸을 눌러 확인해 보세요.",
+    "statusSwitchedUndo": "문제가 바뀌었습니다. 실행 취소로 이전 풀이로 돌아갈 수 있습니다."
   },
   "es": {
     "name": "Español",
@@ -2255,7 +2293,12 @@ const messages = {
     "guideDiv": "División: sigue los pasos **Coc · Mul · Res · Cmp · Baj**.",
     "guideShare": "Compartir: copia un **enlace directo** al problema.",
     "errorFallback": "Algo falló. Recarga la página.",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Reparte {a} en {b} grupos iguales. Resuelve para ver el resultado.",
+    "statusCheckBorrow": "¿Olvidaste pedir prestado arriba? Toca un dígito superior para tachar y prestar.",
+    "statusCheckCarry": "¿Olvidaste sumar una llevada? Toca la casilla de llevada arriba.",
+    "statusSwitchedUndo": "Problema cambiado. Pulsa Deshacer para volver al anterior."
   },
   "pt": {
     "name": "Português",
@@ -2376,7 +2419,12 @@ const messages = {
     "guideDiv": "Divisão: siga **Quo · Mul · Sub · Cmp · Bai**.",
     "guideShare": "Compartilhar: copia o **link da conta**.",
     "errorFallback": "Erro inesperado. Recarregue.",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Divida {a} em {b} grupos iguais. Resolva para revelar o resultado.",
+    "statusCheckBorrow": "Esqueceu de emprestar na linha de cima? Toque no dígito superior para riscar.",
+    "statusCheckCarry": "Esqueceu de somar um vai-um? Toque na caixa de transporte acima.",
+    "statusSwitchedUndo": "Problema alterado. Toque em Desfazer para voltar ao anterior."
   },
   "fr": {
     "name": "Français",
@@ -2497,7 +2545,12 @@ const messages = {
     "guideDiv": "Division : suivez **Div · Mul · Sou · Cmp · Abs**.",
     "guideShare": "Partage : copiez le **lien du calcul**.",
     "errorFallback": "Une erreur est survenue.",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Partagez {a} en {b} groupes égaux. Résolvez pour voir le résultat.",
+    "statusCheckBorrow": "Avez-vous oublié une retenue en haut ? Touchez un chiffre supérieur pour emprunter.",
+    "statusCheckCarry": "Avez-vous oublié d’ajouter une retenue ? Touchez la case de retenue au-dessus.",
+    "statusSwitchedUndo": "Exercice changé. Touchez Annuler pour revenir au précédent."
   },
   "de": {
     "name": "Deutsch",
@@ -2618,7 +2671,12 @@ const messages = {
     "guideDiv": "Division: **Teil · Mal · Min · Vgl · Her**.",
     "guideShare": "Teilen: **Link zur Aufgabe** kopieren.",
     "errorFallback": "Fehler aufgetreten. Bitte neu laden.",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "placeMillions": "Mio",
+    "blocksDivNoteMasked": "Teile {a} in {b} gleiche Gruppen. Löse die Aufgabe für das Ergebnis.",
+    "statusCheckBorrow": "Hast du oben das Entbündeln vergessen? Tippe auf eine obere Ziffer zum Streichen.",
+    "statusCheckCarry": "Hast du oben einen Übertrag vergessen? Tippe auf das Übertragsfeld.",
+    "statusSwitchedUndo": "Aufgabe gewechselt. Tippe auf Rückgängig für die vorherige Aufgabe."
   },
   "it": {
     "name": "Italiano",
@@ -2739,7 +2797,12 @@ const messages = {
     "guideDiv": "Divisione: segui **Quo · Per · Men · Cfr · Abb**.",
     "guideShare": "Condividi: copia il **link dell’esercizio**.",
     "errorFallback": "Errore imprevisto. Ricarica.",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Dividi {a} in {b} gruppi uguali. Risolvi per vedere il risultato.",
+    "statusCheckBorrow": "Hai dimenticato un prestito in alto? Tocca una cifra in alto per barrarla.",
+    "statusCheckCarry": "Hai dimenticato un riporto? Tocca la casella del riporto in alto.",
+    "statusSwitchedUndo": "Problema cambiato. Tocca Annulla per tornare al precedente."
   },
   "ru": {
     "name": "Русский",
@@ -2860,7 +2923,12 @@ const messages = {
     "guideDiv": "Деление: **Час · Умн · Выч · Срв · Сн**.",
     "guideShare": "Ссылка: скопируйте **адрес примера**.",
     "errorFallback": "Ошибка. Обновите страницу.",
-    "errorReload": "Обновить"
+    "errorReload": "Обновить",
+    "placeMillions": "Млн",
+    "blocksDivNoteMasked": "Разделите {a} на {b} равных групп. Решите задачу, чтобы увидеть результат.",
+    "statusCheckBorrow": "Не забыли занять десяток сверху? Нажмите на верхнюю цифру, чтобы отметить.",
+    "statusCheckCarry": "Не забыли перенос сверху? Нажмите на ячейку переноса над столбцом.",
+    "statusSwitchedUndo": "Задача изменена. Нажмите Отменить, чтобы вернуться к предыдущей."
   },
   "tr": {
     "name": "Türkçe",
@@ -2981,7 +3049,12 @@ const messages = {
     "guideDiv": "Bölme: **Böl · Çar · Çık · Kar · İnd**.",
     "guideShare": "Paylaş: **soru bağlantısını** kopyala.",
     "errorFallback": "Bir hata oluştu. Yenileyin.",
-    "errorReload": "Yenile"
+    "errorReload": "Yenile",
+    "placeMillions": "Mn",
+    "blocksDivNoteMasked": "{a} sayısını {b} eşit gruba ayır. Sonucu görmek için işlemi çöz.",
+    "statusCheckBorrow": "Yukarıdan onluk almayı unuttun mu? İşaretlemek için üstteki rakama dokun.",
+    "statusCheckCarry": "Eldeyi eklemeyi unuttun mu? Üstteki elde kutusuna dokun.",
+    "statusSwitchedUndo": "Soru değişti. Önceki çalışmaya dönmek için Geri Al’a dokun."
   },
   "ar": {
     "name": "العربية",
@@ -3102,7 +3175,12 @@ const messages = {
     "guideDiv": "القسمة: اتبع **قسمة · ضرب · طرح · قارن · أنزل**.",
     "guideShare": "مشاركة: انسخ **رابط المسألة**.",
     "errorFallback": "حدث خطأ. أعد التحميل.",
-    "errorReload": "إعادة التحميل"
+    "errorReload": "إعادة التحميل",
+    "placeMillions": "م",
+    "blocksDivNoteMasked": "قسّم {a} إلى {b} مجموعات متساوية. أكمل الحل لإظهار النتيجة.",
+    "statusCheckBorrow": "هل نسيت الاستلاف من الأعلى؟ اضغط على الرقم العلوي للشطب والاستلاف.",
+    "statusCheckCarry": "هل نسيت إضافة الحمل؟ اضغط على خانة الحمل في الأعلى.",
+    "statusSwitchedUndo": "تم تغيير المسألة. اضغط تراجع للعودة إلى عملك السابق."
   },
   "hi": {
     "name": "हिन्दी",
@@ -3223,7 +3301,12 @@ const messages = {
     "guideDiv": "भाग: **भाग · गुणा · घटा · तुल · उता**।",
     "guideShare": "शेयर: **प्रश्न लिंक** कॉपी करें।",
     "errorFallback": "त्रुटि हुई। फिर से लोड करें।",
-    "errorReload": "रीलोड"
+    "errorReload": "रीलोड",
+    "placeMillions": "द.ला",
+    "blocksDivNoteMasked": "{a} को {b} बराबर समूहों में बाँटें। उत्तर देखने के लिए हल करें।",
+    "statusCheckBorrow": "क्या आप ऊपर से उधार लेना भूल गए? काटने के लिए ऊपर के अंक पर टैप करें।",
+    "statusCheckCarry": "क्या आप हासिल जोड़ना भूल गए? ऊपर हासिल बॉक्स पर टैप करें।",
+    "statusSwitchedUndo": "प्रश्न बदला गया। पिछले कार्य पर लौटने के लिए पूर्ववत दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -3344,7 +3427,12 @@ const messages = {
     "guideDiv": "ভাগ: **ভাগ · গুণ · বিয় · তুল · নাম**।",
     "guideShare": "শেয়ার: **প্রশ্নের লিংক** কপি করুন।",
     "errorFallback": "ত্রুটি হয়েছে। রিলোড করুন।",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "placeMillions": "মি",
+    "blocksDivNoteMasked": "{a}-কে {b}টি সমান দলে ভাগ করুন। ফল দেখতে সমাধান করুন।",
+    "statusCheckBorrow": "উপরে ধার নিতে ভুলে গেছেন কি? চিহ্নিত করতে উপরের অঙ্কে ট্যাপ করুন।",
+    "statusCheckCarry": "হাতে থাকা সংখ্যা যোগ করতে ভুলে গেছেন কি? উপরের ঘরে ট্যাপ করুন।",
+    "statusSwitchedUndo": "অঙ্ক বদলানো হয়েছে। আগের কাজে ফিরতে আনডু ট্যাপ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3465,7 +3553,12 @@ const messages = {
     "guideDiv": "Pembagian: **Bag · Kal · Kur · Bnd · Tur**.",
     "guideShare": "Bagikan: salin **tautan soal**.",
     "errorFallback": "Terjadi kesalahan. Muat ulang.",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "placeMillions": "Jt",
+    "blocksDivNoteMasked": "Bagi {a} menjadi {b} kelompok sama besar. Selesaikan untuk melihat hasil.",
+    "statusCheckBorrow": "Lupa meminjam dari kolom kiri? Ketuk angka atas untuk mencoret & meminjam.",
+    "statusCheckCarry": "Lupa menambahkan simpanan? Ketuk kotak simpanan di atas kolom.",
+    "statusSwitchedUndo": "Soal diganti. Ketuk Urungkan untuk kembali ke soal sebelumnya."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3586,7 +3679,12 @@ const messages = {
     "guideDiv": "Phép chia: **Chia · Nhân · Trừ · So · Hạ**.",
     "guideShare": "Chia sẻ: chép **liên kết bài toán**.",
     "errorFallback": "Có lỗi xảy ra. Hãy tải lại.",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "placeMillions": "Tr",
+    "blocksDivNoteMasked": "Chia {a} thành {b} nhóm đều nhau. Giải xong để xem kết quả.",
+    "statusCheckBorrow": "Bạn có quên mượn ở hàng trên không? Chạm vào chữ số phía trên để gạch mượn.",
+    "statusCheckCarry": "Bạn có quên cộng số nhớ không? Chạm vào ô nhớ phía trên.",
+    "statusSwitchedUndo": "Đã đổi bài. Chạm Hoàn tác để quay lại bài trước."
   },
   "th": {
     "name": "ไทย",
@@ -3707,7 +3805,12 @@ const messages = {
     "guideDiv": "การหารยาว: **หาร · คูณ · ลบ · เทียบ · ชัก**",
     "guideShare": "แชร์: คัดลอก **ลิงก์โจทย์** ได้ทันที",
     "errorFallback": "เกิดข้อผิดพลาด กรุณาโหลดใหม่",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "placeMillions": "ล้าน",
+    "blocksDivNoteMasked": "แบ่ง {a} เป็น {b} กลุ่มเท่า ๆ กัน แก้โจทย์เพื่อดูผลลัพธ์",
+    "statusCheckBorrow": "ลืมยืมจากหลักด้านซ้ายหรือเปล่า? แตะตัวเลขด้านบนเพื่อขีดฆ่าและยืม",
+    "statusCheckCarry": "ลืมบวกตัวทดหรือเปล่า? แตะช่องตัวทดด้านบน",
+    "statusSwitchedUndo": "เปลี่ยนโจทย์แล้ว แตะเลิกทำเพื่อกลับไปข้อเดิม"
   }
 };
 
@@ -3740,7 +3843,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   root.ColumnMathEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const OPS = ['add', 'sub', 'mul', 'div'];
-  const PLACE_KEYS = ['ones', 'tens', 'hundreds', 'thousands', 'tenThousands', 'hundredThousands'];
+  const PLACE_KEYS = ['ones', 'tens', 'hundreds', 'thousands', 'tenThousands', 'hundredThousands', 'millions'];
 
   const LIMITS = Object.freeze({
     add: { aMin: 0, aMax: 99999, bMin: 0, bMax: 99999 },
@@ -4185,6 +4288,38 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
   }
 
+  function evaluateEntries(expectedMap, entries) {
+    const exp = expectedMap || {};
+    const ent = entries || {};
+    const marks = {};
+    let missing = 0;
+    let wrong = 0;
+    const expKeys = Object.keys(exp);
+    for (const k of expKeys) {
+      const val = ent[k];
+      if (val === undefined || val === '') {
+        missing++;
+      } else if (val === exp[k]) {
+        marks[k] = 'correct';
+      } else {
+        marks[k] = 'wrong';
+        wrong++;
+      }
+    }
+    for (const [k, val] of Object.entries(ent)) {
+      if (val !== undefined && val !== '' && !Object.hasOwn(exp, k)) {
+        marks[k] = 'wrong';
+        wrong++;
+      }
+    }
+    return {
+      marks,
+      missing,
+      wrong,
+      allCorrect: expKeys.length > 0 && missing === 0 && wrong === 0
+    };
+  }
+
   function getOperatorSymbol(op) {
     if (op === 'add') return '+';
     if (op === 'sub') return '−';
@@ -4211,6 +4346,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     solveLongDivision,
     solve,
     splitBase10,
+    evaluateEntries,
     getOperatorSymbol
   };
 });
@@ -4445,7 +4581,15 @@ function t(key, vars) {
 }
 
 function placeLabel(placeFromRight) {
-  const map = ['placeOnes', 'placeTens', 'placeHundreds', 'placeThousands', 'placeTenThousands', 'placeHundredThousands'];
+  const map = [
+    'placeOnes',
+    'placeTens',
+    'placeHundreds',
+    'placeThousands',
+    'placeTenThousands',
+    'placeHundredThousands',
+    'placeMillions'
+  ];
   return t(map[Math.min(placeFromRight, map.length - 1)]);
 }
 
@@ -4469,10 +4613,22 @@ function showToast(msg) {
   if (!toast) return;
   toast.textContent = msg;
   toast.hidden = false;
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch {
+    // Fallback to fixed positioning when popover API is unavailable.
+  }
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
     toast.hidden = true;
-  }, 1900);
+  }, 2100);
 }
 
 function applyLanguage(lang) {
@@ -4551,11 +4707,15 @@ function initLanguageSelect() {
 // --- Problem loading & URL Hash sync ---
 function pushUndoSnapshot() {
   state.undoStack.push({
+    op: state.op,
+    a: state.a,
+    b: state.b,
     subScratch: { ...state.subScratch },
     carries: { ...state.carries },
     entries: { ...state.entries },
     activeCellKey: state.activeCellKey,
-    activeDivStep: state.activeDivStep
+    activeDivStep: state.activeDivStep,
+    activeMulLayer: state.activeMulLayer
   });
   if (state.undoStack.length > 40) state.undoStack.shift();
 }
@@ -4568,6 +4728,10 @@ function resetBlocksInventory() {
 function loadProblem(op, a, b, options = {}) {
   const check = Engine.validateProblem(op, a, b);
   const prob = check.ok ? check : Engine.DEFAULT_PROBLEMS.sub;
+  const shouldKeepUndo = Boolean(options.preserveUndo && state.solution && hasUnsavedProgress() && !state.revealed && !allCellsFilledCorrect());
+  if (shouldKeepUndo) {
+    pushUndoSnapshot();
+  }
   state.op = prob.op;
   state.a = prob.a;
   state.b = prob.b;
@@ -4576,7 +4740,9 @@ function loadProblem(op, a, b, options = {}) {
   state.carries = {};
   state.entries = {};
   state.marks = {};
-  state.undoStack = [];
+  if (!shouldKeepUndo) {
+    state.undoStack = [];
+  }
   state.hintTargetKey = '';
   state.revealed = false;
   state.activeMulLayer = 0;
@@ -4603,6 +4769,9 @@ function loadProblem(op, a, b, options = {}) {
     }
   }
   renderAll();
+  if (shouldKeepUndo) {
+    showToast(t('statusSwitchedUndo'));
+  }
 }
 
 function buildCellOrder() {
@@ -4665,12 +4834,25 @@ function expectedDigitMap() {
   return map;
 }
 
+function divStepIndexForCell(cellKey) {
+  if (state.op !== 'div' || !state.solution) return -1;
+  const steps = state.solution.steps;
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i];
+    const key = s.kind === 'q' ? 'div:q:' + s.col : 'div:' + s.kind + ':' + s.cycle + ':' + s.col;
+    if (key === cellKey) return i;
+  }
+  return -1;
+}
+
 function syncDivLampForCell(cellKey) {
   if (state.op !== 'div') return;
   if (cellKey.startsWith('div:q:')) state.activeLamp = 'q';
   else if (cellKey.startsWith('div:m:')) state.activeLamp = 'm';
   else if (cellKey.startsWith('div:s:')) state.activeLamp = 's';
   else if (cellKey.startsWith('div:b:')) state.activeLamp = 'b';
+  const stepIdx = divStepIndexForCell(cellKey);
+  if (stepIdx >= 0) state.activeDivStep = stepIdx;
 }
 
 // --- Rendering ---
@@ -4682,7 +4864,7 @@ function makeEl(tag, className, text) {
 }
 
 function pvClass(placeFromRight) {
-  return 'pv-' + Math.min(placeFromRight, 5);
+  return 'pv-' + Math.min(placeFromRight, 6);
 }
 
 function renderHeaderAndTabs() {
@@ -4690,8 +4872,6 @@ function renderHeaderAndTabs() {
     const selected = btn.dataset.op === state.op;
     btn.setAttribute('aria-selected', String(selected));
   }
-  const eq = document.getElementById('equationBadge');
-  eq.textContent = state.a + ' ' + Engine.getOperatorSymbol(state.op) + ' ' + state.b;
 
   const blocksBtn = document.getElementById('blocksToggle');
   blocksBtn.setAttribute('aria-pressed', String(state.showBlocks));
@@ -5079,9 +5259,7 @@ function renderDivBoard(board, sol) {
 }
 
 function allCellsFilledCorrect() {
-  const exp = expectedDigitMap();
-  const keys = Object.keys(exp);
-  return keys.length > 0 && keys.every(k => state.entries[k] === exp[k]);
+  return Engine.evaluateEntries(expectedDigitMap(), state.entries).allCorrect;
 }
 
 function renderBoard() {
@@ -5097,9 +5275,10 @@ function renderBoard() {
 // --- Base-10 Blocks Visual Helper ---
 function appendBlocksOf(container, count, cls, maxShow, takenCount = 0) {
   const shown = Math.min(count, maxShow);
+  const visibleTaken = Math.min(shown, takenCount);
   for (let i = 0; i < shown; i++) {
     const item = makeEl('span', cls);
-    if (i >= count - takenCount) item.classList.add('b-taken');
+    if (i >= shown - visibleTaken) item.classList.add('b-taken');
     container.append(item);
   }
   if (count > maxShow) {
@@ -5227,31 +5406,41 @@ function renderBlocksPanel() {
   } else if (state.op === 'mul') {
     note.textContent = t('blocksMulNote');
     const sol = state.solution;
+    const solved = state.revealed || allCellsFilledCorrect();
     const area = makeEl('div', 'area-split');
-    const maxVal = Math.max(1, sol.result);
+    const maxVal = solved ? Math.max(1, sol.result) : Math.max(1, sol.b);
     for (const layer of sol.layers) {
       const row = makeEl('div', 'area-row ' + pvClass(layer.shift));
       const partialTotal = layer.value * Math.pow(10, layer.shift);
-      const label = makeEl('span', '', sol.a + ' × ' + layer.placeValue + ' = ' + partialTotal);
+      const labelText = solved
+        ? sol.a + ' × ' + layer.placeValue + ' = ' + partialTotal
+        : sol.a + ' × ' + layer.placeValue + ' = ?';
+      const label = makeEl('span', '', labelText);
       label.style.minWidth = '10rem';
       const bar = makeEl('span', 'area-bar');
-      bar.style.width = Math.max(4, Math.round((partialTotal / maxVal) * 100)) + '%';
+      const ratio = solved ? (partialTotal / maxVal) : (layer.placeValue / maxVal);
+      bar.style.width = Math.max(4, Math.round(ratio * 100)) + '%';
       row.append(label, bar);
       area.append(row);
     }
     canvas.append(area);
   } else {
     const sol = state.solution;
-    note.textContent = t('blocksDivNote', { a: sol.dividend, b: sol.divisor, r: sol.remainder });
+    const solved = state.revealed || allCellsFilledCorrect();
+    note.textContent = solved
+      ? t('blocksDivNote', { a: sol.dividend, b: sol.divisor, r: sol.remainder })
+      : t('blocksDivNoteMasked', { a: sol.dividend, b: sol.divisor });
     const trays = makeEl('div', 'div-trays');
     const showGroups = Math.min(sol.divisor, 12);
     for (let i = 0; i < showGroups; i++) {
-      trays.append(makeEl('div', 'div-tray', '#' + (i + 1) + ': ' + sol.quotient));
+      trays.append(makeEl('div', 'div-tray', '#' + (i + 1) + ': ' + (solved ? sol.quotient : '?')));
     }
     if (sol.divisor > 12) {
-      trays.append(makeEl('div', 'div-tray', '… × ' + sol.divisor + ' → ' + t('blocksEqualGroups', { q: sol.quotient, r: sol.remainder })));
+      trays.append(makeEl('div', 'div-tray', solved
+        ? '… × ' + sol.divisor + ' → ' + t('blocksEqualGroups', { q: sol.quotient, r: sol.remainder })
+        : '… × ' + sol.divisor + ' → ?'));
     }
-    if (sol.remainder > 0) {
+    if (solved && sol.remainder > 0) {
       const rem = makeEl('div', 'div-tray pv-0', t('remainderLabel') + ': ' + sol.remainder);
       rem.style.borderColor = 'var(--pv0-bd)';
       rem.style.background = 'var(--pv0-bg)';
@@ -5272,15 +5461,35 @@ function renderAll() {
 // --- Input & core actions ---
 function enterDigit(digit) {
   if (!state.activeCellKey) return;
+  const enteredKey = state.activeCellKey;
   pushUndoSnapshot();
-  state.entries[state.activeCellKey] = String(digit);
-  delete state.marks[state.activeCellKey];
+  state.entries[enteredKey] = String(digit);
+  delete state.marks[enteredKey];
   state.hintTargetKey = '';
   state.revealed = false;
   AudioFX.tick();
 
+  let litCompareLamp = false;
+  if (state.op === 'div') {
+    const curIdx = divStepIndexForCell(enteredKey);
+    if (curIdx >= 0) {
+      state.activeDivStep = curIdx;
+      const nextStep = state.solution.steps[curIdx + 1];
+      if (nextStep && nextStep.kind === 'c') {
+        state.activeDivStep = curIdx + 1;
+        litCompareLamp = true;
+      }
+    }
+  }
+
   if (state.autoMove) {
+    const atEnd = state.cellOrder.indexOf(enteredKey) === state.cellOrder.length - 1;
     moveCursor(1);
+    if (litCompareLamp && atEnd) {
+      state.activeLamp = 'c';
+    }
+  } else if (litCompareLamp) {
+    state.activeLamp = 'c';
   }
   renderAll();
 }
@@ -5315,30 +5524,77 @@ function moveCursor(delta) {
   syncDivLampForCell(state.activeCellKey);
 }
 
+function toggleScratchForActiveCell() {
+  const sol = state.solution;
+  if (!sol || !state.activeCellKey) return;
+  const parts = state.activeCellKey.split(':');
+  const col = Number(parts[parts.length - 1]);
+  if (!Number.isInteger(col) || col < 0 || col >= sol.cols) return;
+
+  if (sol.op === 'sub') {
+    const d = sol.aDigits[col];
+    if (d === null) return;
+    const cycle = Engine.getSubScratchCycle(d, col, sol.cols, sol.leftmostNonZero);
+    const idx = (state.subScratch[col] || 0) % cycle.length;
+    pushUndoSnapshot();
+    state.subScratch[col] = (idx + 1) % cycle.length;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  } else if (sol.op === 'add') {
+    const key = 'add:' + col;
+    pushUndoSnapshot();
+    state.carries[key] = state.carries[key] ? 0 : 1;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  } else if (sol.op === 'mul') {
+    const key = 'mulc:' + state.activeMulLayer + ':' + col;
+    const val = state.carries[key] || 0;
+    pushUndoSnapshot();
+    state.carries[key] = (val + 1) % 9;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  }
+}
+
+function hasMissingBorrowMarks(sol) {
+  if (sol.op !== 'sub' || !sol.borrowActions.length) return false;
+  for (const action of sol.borrowActions) {
+    const cycle = Engine.getSubScratchCycle(sol.aDigits[action.col], action.col, sol.cols, sol.leftmostNonZero);
+    const curIdx = (state.subScratch[action.col] || 0) % cycle.length;
+    const curVal = curIdx === 0 ? sol.aDigits[action.col] : cycle[curIdx].value;
+    if (curVal !== action.to) return true;
+  }
+  return false;
+}
+
+function hasMissingCarryMarks(sol) {
+  if (sol.op !== 'add') return false;
+  for (let c = 0; c < sol.cols; c++) {
+    if (sol.carries[c] > 0 && !state.carries['add:' + c]) return true;
+  }
+  return false;
+}
+
 function checkAnswers() {
   const exp = expectedDigitMap();
-  const keys = Object.keys(exp);
-  let missing = 0;
-  let wrong = 0;
-  state.marks = {};
-  for (const k of keys) {
-    const val = state.entries[k];
-    if (val === undefined || val === '') {
-      missing++;
-    } else if (val === exp[k]) {
-      state.marks[k] = 'correct';
-    } else {
-      state.marks[k] = 'wrong';
-      wrong++;
-    }
-  }
-  if (wrong === 0 && missing === 0) {
+  const res = Engine.evaluateEntries(exp, state.entries);
+  state.marks = res.marks;
+  if (res.allCorrect) {
     state.statusKey = 'statusCorrect';
     state.statusVars = {};
     state.statusTone = 'ok';
     AudioFX.chime();
-  } else if (wrong > 0) {
-    state.statusKey = 'statusCheckFix';
+  } else if (res.wrong > 0) {
+    if (state.op === 'sub' && hasMissingBorrowMarks(state.solution)) {
+      state.statusKey = 'statusCheckBorrow';
+    } else if (state.op === 'add' && hasMissingCarryMarks(state.solution)) {
+      state.statusKey = 'statusCheckCarry';
+    } else {
+      state.statusKey = 'statusCheckFix';
+    }
     state.statusVars = {};
     state.statusTone = 'warn';
     AudioFX.softNo();
@@ -5387,12 +5643,21 @@ function stepHint() {
     }
   } else if (sol.op === 'div') {
     const exp = expectedDigitMap();
+    let furthestAnswered = -1;
+    for (let i = 0; i < sol.steps.length; i++) {
+      const s = sol.steps[i];
+      if (s.kind === 'c') continue;
+      const key = s.kind === 'q' ? 'div:q:' + s.col : 'div:' + s.kind + ':' + s.cycle + ':' + s.col;
+      if (state.entries[key] !== undefined && state.entries[key] !== '') {
+        furthestAnswered = i;
+      }
+    }
     for (let i = 0; i < sol.steps.length; i++) {
       const step = sol.steps[i];
       state.activeLamp = step.kind;
       const cy = sol.cycles[step.cycle];
       if (step.kind === 'c') {
-        if (i > state.activeDivStep) {
+        if (i > state.activeDivStep && i > furthestAnswered) {
           state.activeDivStep = i;
           state.statusKey = 'hintDivC';
           state.statusVars = { diff: step.diff, d: step.divisor };
@@ -5491,11 +5756,27 @@ function revealSolution() {
 function undoLast() {
   const prev = state.undoStack.pop();
   if (!prev) return;
+  if (prev.op && (prev.op !== state.op || prev.a !== state.a || prev.b !== state.b)) {
+    state.op = prev.op;
+    state.a = prev.a;
+    state.b = prev.b;
+    state.solution = Engine.solve({ op: state.op, a: state.a, b: state.b });
+    resetBlocksInventory();
+    buildCellOrder();
+    if (location.protocol !== 'file:') {
+      const hash = Engine.formatHashProblem({ op: state.op, a: state.a, b: state.b }, state.showBlocks);
+      if (hash && location.hash !== hash) {
+        history.replaceState(history.state, '', location.pathname + location.search + hash);
+      }
+    }
+  }
   state.subScratch = prev.subScratch;
   state.carries = prev.carries;
   state.entries = prev.entries;
   state.activeCellKey = prev.activeCellKey;
   state.activeDivStep = prev.activeDivStep;
+  if (typeof prev.activeMulLayer === 'number') state.activeMulLayer = prev.activeMulLayer;
+  syncDivLampForCell(state.activeCellKey);
   state.marks = {};
   state.revealed = false;
   state.statusKey = 'statusUndone';
@@ -5588,14 +5869,14 @@ function bindEvents() {
       if (!Engine.OPS.includes(op)) return;
       const def = Engine.DEFAULT_PROBLEMS[op];
       AudioFX.tick();
-      loadProblem(def.op, def.a, def.b);
+      loadProblem(def.op, def.a, def.b, { preserveUndo: true });
     });
   }
 
   document.getElementById('newBtn').addEventListener('click', () => {
     const p = Engine.generateProblem(state.op);
     AudioFX.tick();
-    loadProblem(p.op, p.a, p.b);
+    loadProblem(p.op, p.a, p.b, { preserveUndo: true });
   });
 
   document.getElementById('customBtn').addEventListener('click', openCustomDialog);
@@ -5637,8 +5918,8 @@ function bindEvents() {
   document.getElementById('resetBtn').addEventListener('click', resetMarks);
   document.getElementById('checkBtn').addEventListener('click', checkAnswers);
   document.getElementById('backBtn').addEventListener('click', eraseDigit);
-  document.getElementById('prevCellBtn').addEventListener('click', () => { moveCursor(-1); AudioFX.tick(); renderAll(); });
-  document.getElementById('nextCellBtn').addEventListener('click', () => { moveCursor(1); AudioFX.tick(); renderAll(); });
+  document.getElementById('prevCellBtn').addEventListener('click', () => { moveCursor(state.op === 'div' ? -1 : 1); AudioFX.tick(); renderAll(); });
+  document.getElementById('nextCellBtn').addEventListener('click', () => { moveCursor(state.op === 'div' ? 1 : -1); AudioFX.tick(); renderAll(); });
 
   for (const btn of document.querySelectorAll('.key-btn[data-key]')) {
     btn.addEventListener('click', () => enterDigit(btn.dataset.key));
@@ -5687,6 +5968,9 @@ function bindEvents() {
       e.preventDefault();
       moveCursor(state.op === 'div' ? 1 : -1);
       renderAll();
+    } else if (e.key === ' ' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      toggleScratchForActiveCell();
     } else if (e.key === 'Enter') {
       e.preventDefault();
       checkAnswers();

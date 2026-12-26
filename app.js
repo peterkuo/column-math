@@ -227,7 +227,15 @@ function t(key, vars) {
 }
 
 function placeLabel(placeFromRight) {
-  const map = ['placeOnes', 'placeTens', 'placeHundreds', 'placeThousands', 'placeTenThousands', 'placeHundredThousands'];
+  const map = [
+    'placeOnes',
+    'placeTens',
+    'placeHundreds',
+    'placeThousands',
+    'placeTenThousands',
+    'placeHundredThousands',
+    'placeMillions'
+  ];
   return t(map[Math.min(placeFromRight, map.length - 1)]);
 }
 
@@ -251,10 +259,22 @@ function showToast(msg) {
   if (!toast) return;
   toast.textContent = msg;
   toast.hidden = false;
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch {
+    // Fallback to fixed positioning when popover API is unavailable.
+  }
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
     toast.hidden = true;
-  }, 1900);
+  }, 2100);
 }
 
 function applyLanguage(lang) {
@@ -333,11 +353,15 @@ function initLanguageSelect() {
 // --- Problem loading & URL Hash sync ---
 function pushUndoSnapshot() {
   state.undoStack.push({
+    op: state.op,
+    a: state.a,
+    b: state.b,
     subScratch: { ...state.subScratch },
     carries: { ...state.carries },
     entries: { ...state.entries },
     activeCellKey: state.activeCellKey,
-    activeDivStep: state.activeDivStep
+    activeDivStep: state.activeDivStep,
+    activeMulLayer: state.activeMulLayer
   });
   if (state.undoStack.length > 40) state.undoStack.shift();
 }
@@ -350,6 +374,10 @@ function resetBlocksInventory() {
 function loadProblem(op, a, b, options = {}) {
   const check = Engine.validateProblem(op, a, b);
   const prob = check.ok ? check : Engine.DEFAULT_PROBLEMS.sub;
+  const shouldKeepUndo = Boolean(options.preserveUndo && state.solution && hasUnsavedProgress() && !state.revealed && !allCellsFilledCorrect());
+  if (shouldKeepUndo) {
+    pushUndoSnapshot();
+  }
   state.op = prob.op;
   state.a = prob.a;
   state.b = prob.b;
@@ -358,7 +386,9 @@ function loadProblem(op, a, b, options = {}) {
   state.carries = {};
   state.entries = {};
   state.marks = {};
-  state.undoStack = [];
+  if (!shouldKeepUndo) {
+    state.undoStack = [];
+  }
   state.hintTargetKey = '';
   state.revealed = false;
   state.activeMulLayer = 0;
@@ -385,6 +415,9 @@ function loadProblem(op, a, b, options = {}) {
     }
   }
   renderAll();
+  if (shouldKeepUndo) {
+    showToast(t('statusSwitchedUndo'));
+  }
 }
 
 function buildCellOrder() {
@@ -447,12 +480,25 @@ function expectedDigitMap() {
   return map;
 }
 
+function divStepIndexForCell(cellKey) {
+  if (state.op !== 'div' || !state.solution) return -1;
+  const steps = state.solution.steps;
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i];
+    const key = s.kind === 'q' ? 'div:q:' + s.col : 'div:' + s.kind + ':' + s.cycle + ':' + s.col;
+    if (key === cellKey) return i;
+  }
+  return -1;
+}
+
 function syncDivLampForCell(cellKey) {
   if (state.op !== 'div') return;
   if (cellKey.startsWith('div:q:')) state.activeLamp = 'q';
   else if (cellKey.startsWith('div:m:')) state.activeLamp = 'm';
   else if (cellKey.startsWith('div:s:')) state.activeLamp = 's';
   else if (cellKey.startsWith('div:b:')) state.activeLamp = 'b';
+  const stepIdx = divStepIndexForCell(cellKey);
+  if (stepIdx >= 0) state.activeDivStep = stepIdx;
 }
 
 // --- Rendering ---
@@ -464,7 +510,7 @@ function makeEl(tag, className, text) {
 }
 
 function pvClass(placeFromRight) {
-  return 'pv-' + Math.min(placeFromRight, 5);
+  return 'pv-' + Math.min(placeFromRight, 6);
 }
 
 function renderHeaderAndTabs() {
@@ -472,8 +518,6 @@ function renderHeaderAndTabs() {
     const selected = btn.dataset.op === state.op;
     btn.setAttribute('aria-selected', String(selected));
   }
-  const eq = document.getElementById('equationBadge');
-  eq.textContent = state.a + ' ' + Engine.getOperatorSymbol(state.op) + ' ' + state.b;
 
   const blocksBtn = document.getElementById('blocksToggle');
   blocksBtn.setAttribute('aria-pressed', String(state.showBlocks));
@@ -861,9 +905,7 @@ function renderDivBoard(board, sol) {
 }
 
 function allCellsFilledCorrect() {
-  const exp = expectedDigitMap();
-  const keys = Object.keys(exp);
-  return keys.length > 0 && keys.every(k => state.entries[k] === exp[k]);
+  return Engine.evaluateEntries(expectedDigitMap(), state.entries).allCorrect;
 }
 
 function renderBoard() {
@@ -879,9 +921,10 @@ function renderBoard() {
 // --- Base-10 Blocks Visual Helper ---
 function appendBlocksOf(container, count, cls, maxShow, takenCount = 0) {
   const shown = Math.min(count, maxShow);
+  const visibleTaken = Math.min(shown, takenCount);
   for (let i = 0; i < shown; i++) {
     const item = makeEl('span', cls);
-    if (i >= count - takenCount) item.classList.add('b-taken');
+    if (i >= shown - visibleTaken) item.classList.add('b-taken');
     container.append(item);
   }
   if (count > maxShow) {
@@ -1009,31 +1052,41 @@ function renderBlocksPanel() {
   } else if (state.op === 'mul') {
     note.textContent = t('blocksMulNote');
     const sol = state.solution;
+    const solved = state.revealed || allCellsFilledCorrect();
     const area = makeEl('div', 'area-split');
-    const maxVal = Math.max(1, sol.result);
+    const maxVal = solved ? Math.max(1, sol.result) : Math.max(1, sol.b);
     for (const layer of sol.layers) {
       const row = makeEl('div', 'area-row ' + pvClass(layer.shift));
       const partialTotal = layer.value * Math.pow(10, layer.shift);
-      const label = makeEl('span', '', sol.a + ' × ' + layer.placeValue + ' = ' + partialTotal);
+      const labelText = solved
+        ? sol.a + ' × ' + layer.placeValue + ' = ' + partialTotal
+        : sol.a + ' × ' + layer.placeValue + ' = ?';
+      const label = makeEl('span', '', labelText);
       label.style.minWidth = '10rem';
       const bar = makeEl('span', 'area-bar');
-      bar.style.width = Math.max(4, Math.round((partialTotal / maxVal) * 100)) + '%';
+      const ratio = solved ? (partialTotal / maxVal) : (layer.placeValue / maxVal);
+      bar.style.width = Math.max(4, Math.round(ratio * 100)) + '%';
       row.append(label, bar);
       area.append(row);
     }
     canvas.append(area);
   } else {
     const sol = state.solution;
-    note.textContent = t('blocksDivNote', { a: sol.dividend, b: sol.divisor, r: sol.remainder });
+    const solved = state.revealed || allCellsFilledCorrect();
+    note.textContent = solved
+      ? t('blocksDivNote', { a: sol.dividend, b: sol.divisor, r: sol.remainder })
+      : t('blocksDivNoteMasked', { a: sol.dividend, b: sol.divisor });
     const trays = makeEl('div', 'div-trays');
     const showGroups = Math.min(sol.divisor, 12);
     for (let i = 0; i < showGroups; i++) {
-      trays.append(makeEl('div', 'div-tray', '#' + (i + 1) + ': ' + sol.quotient));
+      trays.append(makeEl('div', 'div-tray', '#' + (i + 1) + ': ' + (solved ? sol.quotient : '?')));
     }
     if (sol.divisor > 12) {
-      trays.append(makeEl('div', 'div-tray', '… × ' + sol.divisor + ' → ' + t('blocksEqualGroups', { q: sol.quotient, r: sol.remainder })));
+      trays.append(makeEl('div', 'div-tray', solved
+        ? '… × ' + sol.divisor + ' → ' + t('blocksEqualGroups', { q: sol.quotient, r: sol.remainder })
+        : '… × ' + sol.divisor + ' → ?'));
     }
-    if (sol.remainder > 0) {
+    if (solved && sol.remainder > 0) {
       const rem = makeEl('div', 'div-tray pv-0', t('remainderLabel') + ': ' + sol.remainder);
       rem.style.borderColor = 'var(--pv0-bd)';
       rem.style.background = 'var(--pv0-bg)';
@@ -1054,15 +1107,35 @@ function renderAll() {
 // --- Input & core actions ---
 function enterDigit(digit) {
   if (!state.activeCellKey) return;
+  const enteredKey = state.activeCellKey;
   pushUndoSnapshot();
-  state.entries[state.activeCellKey] = String(digit);
-  delete state.marks[state.activeCellKey];
+  state.entries[enteredKey] = String(digit);
+  delete state.marks[enteredKey];
   state.hintTargetKey = '';
   state.revealed = false;
   AudioFX.tick();
 
+  let litCompareLamp = false;
+  if (state.op === 'div') {
+    const curIdx = divStepIndexForCell(enteredKey);
+    if (curIdx >= 0) {
+      state.activeDivStep = curIdx;
+      const nextStep = state.solution.steps[curIdx + 1];
+      if (nextStep && nextStep.kind === 'c') {
+        state.activeDivStep = curIdx + 1;
+        litCompareLamp = true;
+      }
+    }
+  }
+
   if (state.autoMove) {
+    const atEnd = state.cellOrder.indexOf(enteredKey) === state.cellOrder.length - 1;
     moveCursor(1);
+    if (litCompareLamp && atEnd) {
+      state.activeLamp = 'c';
+    }
+  } else if (litCompareLamp) {
+    state.activeLamp = 'c';
   }
   renderAll();
 }
@@ -1097,30 +1170,77 @@ function moveCursor(delta) {
   syncDivLampForCell(state.activeCellKey);
 }
 
+function toggleScratchForActiveCell() {
+  const sol = state.solution;
+  if (!sol || !state.activeCellKey) return;
+  const parts = state.activeCellKey.split(':');
+  const col = Number(parts[parts.length - 1]);
+  if (!Number.isInteger(col) || col < 0 || col >= sol.cols) return;
+
+  if (sol.op === 'sub') {
+    const d = sol.aDigits[col];
+    if (d === null) return;
+    const cycle = Engine.getSubScratchCycle(d, col, sol.cols, sol.leftmostNonZero);
+    const idx = (state.subScratch[col] || 0) % cycle.length;
+    pushUndoSnapshot();
+    state.subScratch[col] = (idx + 1) % cycle.length;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  } else if (sol.op === 'add') {
+    const key = 'add:' + col;
+    pushUndoSnapshot();
+    state.carries[key] = state.carries[key] ? 0 : 1;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  } else if (sol.op === 'mul') {
+    const key = 'mulc:' + state.activeMulLayer + ':' + col;
+    const val = state.carries[key] || 0;
+    pushUndoSnapshot();
+    state.carries[key] = (val + 1) % 9;
+    state.hintTargetKey = '';
+    AudioFX.scratch();
+    renderAll();
+  }
+}
+
+function hasMissingBorrowMarks(sol) {
+  if (sol.op !== 'sub' || !sol.borrowActions.length) return false;
+  for (const action of sol.borrowActions) {
+    const cycle = Engine.getSubScratchCycle(sol.aDigits[action.col], action.col, sol.cols, sol.leftmostNonZero);
+    const curIdx = (state.subScratch[action.col] || 0) % cycle.length;
+    const curVal = curIdx === 0 ? sol.aDigits[action.col] : cycle[curIdx].value;
+    if (curVal !== action.to) return true;
+  }
+  return false;
+}
+
+function hasMissingCarryMarks(sol) {
+  if (sol.op !== 'add') return false;
+  for (let c = 0; c < sol.cols; c++) {
+    if (sol.carries[c] > 0 && !state.carries['add:' + c]) return true;
+  }
+  return false;
+}
+
 function checkAnswers() {
   const exp = expectedDigitMap();
-  const keys = Object.keys(exp);
-  let missing = 0;
-  let wrong = 0;
-  state.marks = {};
-  for (const k of keys) {
-    const val = state.entries[k];
-    if (val === undefined || val === '') {
-      missing++;
-    } else if (val === exp[k]) {
-      state.marks[k] = 'correct';
-    } else {
-      state.marks[k] = 'wrong';
-      wrong++;
-    }
-  }
-  if (wrong === 0 && missing === 0) {
+  const res = Engine.evaluateEntries(exp, state.entries);
+  state.marks = res.marks;
+  if (res.allCorrect) {
     state.statusKey = 'statusCorrect';
     state.statusVars = {};
     state.statusTone = 'ok';
     AudioFX.chime();
-  } else if (wrong > 0) {
-    state.statusKey = 'statusCheckFix';
+  } else if (res.wrong > 0) {
+    if (state.op === 'sub' && hasMissingBorrowMarks(state.solution)) {
+      state.statusKey = 'statusCheckBorrow';
+    } else if (state.op === 'add' && hasMissingCarryMarks(state.solution)) {
+      state.statusKey = 'statusCheckCarry';
+    } else {
+      state.statusKey = 'statusCheckFix';
+    }
     state.statusVars = {};
     state.statusTone = 'warn';
     AudioFX.softNo();
@@ -1169,12 +1289,21 @@ function stepHint() {
     }
   } else if (sol.op === 'div') {
     const exp = expectedDigitMap();
+    let furthestAnswered = -1;
+    for (let i = 0; i < sol.steps.length; i++) {
+      const s = sol.steps[i];
+      if (s.kind === 'c') continue;
+      const key = s.kind === 'q' ? 'div:q:' + s.col : 'div:' + s.kind + ':' + s.cycle + ':' + s.col;
+      if (state.entries[key] !== undefined && state.entries[key] !== '') {
+        furthestAnswered = i;
+      }
+    }
     for (let i = 0; i < sol.steps.length; i++) {
       const step = sol.steps[i];
       state.activeLamp = step.kind;
       const cy = sol.cycles[step.cycle];
       if (step.kind === 'c') {
-        if (i > state.activeDivStep) {
+        if (i > state.activeDivStep && i > furthestAnswered) {
           state.activeDivStep = i;
           state.statusKey = 'hintDivC';
           state.statusVars = { diff: step.diff, d: step.divisor };
@@ -1273,11 +1402,27 @@ function revealSolution() {
 function undoLast() {
   const prev = state.undoStack.pop();
   if (!prev) return;
+  if (prev.op && (prev.op !== state.op || prev.a !== state.a || prev.b !== state.b)) {
+    state.op = prev.op;
+    state.a = prev.a;
+    state.b = prev.b;
+    state.solution = Engine.solve({ op: state.op, a: state.a, b: state.b });
+    resetBlocksInventory();
+    buildCellOrder();
+    if (location.protocol !== 'file:') {
+      const hash = Engine.formatHashProblem({ op: state.op, a: state.a, b: state.b }, state.showBlocks);
+      if (hash && location.hash !== hash) {
+        history.replaceState(history.state, '', location.pathname + location.search + hash);
+      }
+    }
+  }
   state.subScratch = prev.subScratch;
   state.carries = prev.carries;
   state.entries = prev.entries;
   state.activeCellKey = prev.activeCellKey;
   state.activeDivStep = prev.activeDivStep;
+  if (typeof prev.activeMulLayer === 'number') state.activeMulLayer = prev.activeMulLayer;
+  syncDivLampForCell(state.activeCellKey);
   state.marks = {};
   state.revealed = false;
   state.statusKey = 'statusUndone';
@@ -1370,14 +1515,14 @@ function bindEvents() {
       if (!Engine.OPS.includes(op)) return;
       const def = Engine.DEFAULT_PROBLEMS[op];
       AudioFX.tick();
-      loadProblem(def.op, def.a, def.b);
+      loadProblem(def.op, def.a, def.b, { preserveUndo: true });
     });
   }
 
   document.getElementById('newBtn').addEventListener('click', () => {
     const p = Engine.generateProblem(state.op);
     AudioFX.tick();
-    loadProblem(p.op, p.a, p.b);
+    loadProblem(p.op, p.a, p.b, { preserveUndo: true });
   });
 
   document.getElementById('customBtn').addEventListener('click', openCustomDialog);
@@ -1419,8 +1564,8 @@ function bindEvents() {
   document.getElementById('resetBtn').addEventListener('click', resetMarks);
   document.getElementById('checkBtn').addEventListener('click', checkAnswers);
   document.getElementById('backBtn').addEventListener('click', eraseDigit);
-  document.getElementById('prevCellBtn').addEventListener('click', () => { moveCursor(-1); AudioFX.tick(); renderAll(); });
-  document.getElementById('nextCellBtn').addEventListener('click', () => { moveCursor(1); AudioFX.tick(); renderAll(); });
+  document.getElementById('prevCellBtn').addEventListener('click', () => { moveCursor(state.op === 'div' ? -1 : 1); AudioFX.tick(); renderAll(); });
+  document.getElementById('nextCellBtn').addEventListener('click', () => { moveCursor(state.op === 'div' ? 1 : -1); AudioFX.tick(); renderAll(); });
 
   for (const btn of document.querySelectorAll('.key-btn[data-key]')) {
     btn.addEventListener('click', () => enterDigit(btn.dataset.key));
@@ -1469,6 +1614,9 @@ function bindEvents() {
       e.preventDefault();
       moveCursor(state.op === 'div' ? 1 : -1);
       renderAll();
+    } else if (e.key === ' ' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      toggleScratchForActiveCell();
     } else if (e.key === 'Enter') {
       e.preventDefault();
       checkAnswers();

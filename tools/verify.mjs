@@ -430,4 +430,18 @@ test('engine fuzz invariants and safe URL hash parsing', () => {
   assert.equal(Engine.parseHashProblem('#op=div&a=10&b=0'), null);
   assert.equal(Engine.parseHashProblem('#op=<script>&a=1&b=2'), null);
   assert.deepEqual(Engine.splitBase10(1234), { total: 1234, thousands: 1, hundreds: 2, tens: 3, ones: 4 });
+  assert.equal(Engine.PLACE_KEYS.length, 7);
+
+  // Leading extra digit regression guard: 1000 - 237 = 763 must reject 9763 and 0763
+  const expected763 = { 'ans:1': '7', 'ans:2': '6', 'ans:3': '3' };
+  const okRes = Engine.evaluateEntries(expected763, { 'ans:1': '7', 'ans:2': '6', 'ans:3': '3' });
+  assert.equal(okRes.allCorrect, true);
+  assert.equal(okRes.wrong, 0);
+  const extra9 = Engine.evaluateEntries(expected763, { 'ans:0': '9', 'ans:1': '7', 'ans:2': '6', 'ans:3': '3' });
+  assert.equal(extra9.allCorrect, false);
+  assert.equal(extra9.wrong, 1);
+  assert.equal(extra9.marks['ans:0'], 'wrong');
+  const extra0 = Engine.evaluateEntries(expected763, { 'ans:0': '0', 'ans:1': '7', 'ans:2': '6', 'ans:3': '3' });
+  assert.equal(extra0.allCorrect, false);
+  assert.equal(extra0.marks['ans:0'], 'wrong');
 });

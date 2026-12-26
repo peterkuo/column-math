@@ -8,7 +8,7 @@
   root.ColumnMathEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const OPS = ['add', 'sub', 'mul', 'div'];
-  const PLACE_KEYS = ['ones', 'tens', 'hundreds', 'thousands', 'tenThousands', 'hundredThousands'];
+  const PLACE_KEYS = ['ones', 'tens', 'hundreds', 'thousands', 'tenThousands', 'hundredThousands', 'millions'];
 
   const LIMITS = Object.freeze({
     add: { aMin: 0, aMax: 99999, bMin: 0, bMax: 99999 },
@@ -453,6 +453,38 @@
     };
   }
 
+  function evaluateEntries(expectedMap, entries) {
+    const exp = expectedMap || {};
+    const ent = entries || {};
+    const marks = {};
+    let missing = 0;
+    let wrong = 0;
+    const expKeys = Object.keys(exp);
+    for (const k of expKeys) {
+      const val = ent[k];
+      if (val === undefined || val === '') {
+        missing++;
+      } else if (val === exp[k]) {
+        marks[k] = 'correct';
+      } else {
+        marks[k] = 'wrong';
+        wrong++;
+      }
+    }
+    for (const [k, val] of Object.entries(ent)) {
+      if (val !== undefined && val !== '' && !Object.hasOwn(exp, k)) {
+        marks[k] = 'wrong';
+        wrong++;
+      }
+    }
+    return {
+      marks,
+      missing,
+      wrong,
+      allCorrect: expKeys.length > 0 && missing === 0 && wrong === 0
+    };
+  }
+
   function getOperatorSymbol(op) {
     if (op === 'add') return '+';
     if (op === 'sub') return '−';
@@ -479,6 +511,7 @@
     solveLongDivision,
     solve,
     splitBase10,
+    evaluateEntries,
     getOperatorSymbol
   };
 });

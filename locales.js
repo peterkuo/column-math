@@ -120,7 +120,12 @@ const messages = {
     "guideDiv": "Long division: Watch the **Divide · Multiply · Subtract · Compare · Drop** lamps light up as you work through each cycle.",
     "guideShare": "Custom link: Tap **Share** to copy a link containing the current problem (URL hash) so students open the exact same sheet offline or online.",
     "errorFallback": "Something went wrong. Your progress is safe.",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Share {a} into {b} equal groups. Solve to reveal each group.",
+    "statusCheckBorrow": "Check if you forgot to borrow from the left column first! Tap a top digit to slash & borrow.",
+    "statusCheckCarry": "Check if you forgot to add a carry! Tap the carry box above the column.",
+    "statusSwitchedUndo": "Switched problem. Tap Undo to return to your previous work."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -241,7 +246,12 @@ const messages = {
     "guideDiv": "長除法：跟著上方 **商・乘・減・比・落** 亮燈步驟，一步步填完就能看懂除法結構。",
     "guideShare": "分享出題：按 **分享** 會複製含題目參數的網址（URL Hash），貼給學生就能直接打開同一題練習。",
     "errorFallback": "發生未預期的錯誤，可重新載入恢復。",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "placeMillions": "百萬",
+    "blocksDivNoteMasked": "把 {a} 平分成 {b} 份，算完就會揭曉每份與餘數。",
+    "statusCheckBorrow": "先檢查上方是否忘了向隔壁借位再減喔！點上方數字就能劃記。",
+    "statusCheckCarry": "先檢查上方是否忘了加上進位喔！點上方進位格試試看。",
+    "statusSwitchedUndo": "已切換題目，按「復原」可回到上一題進度。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -362,7 +372,12 @@ const messages = {
     "guideDiv": "长除法：跟着 **商・乘・减・比・落** 亮灯步骤一步步完成。",
     "guideShare": "分享出题：点击 **分享** 复制包含题目参数的链接（URL Hash）。",
     "errorFallback": "发生错误，可重新加载恢复。",
-    "errorReload": "重新加载"
+    "errorReload": "重新加载",
+    "placeMillions": "百万",
+    "blocksDivNoteMasked": "把 {a} 平分成 {b} 份，算完后会揭晓每份与余数。",
+    "statusCheckBorrow": "先检查上方是否忘了向隔壁借位再减！点上方数字就能划记。",
+    "statusCheckCarry": "先检查上方是否忘了加上进位！点上方进位格试试看。",
+    "statusSwitchedUndo": "已切换题目，点“撤销”可回到上一题进度。"
   },
   "ja": {
     "name": "日本語",
@@ -483,7 +498,12 @@ const messages = {
     "guideDiv": "わり算：**立て・かけ・ひく・比・おろ**のランプに合わせて進めます。",
     "guideShare": "共有：**共有**を押すと問題付き URL をコピーできます。",
     "errorFallback": "エラーが発生しました。再読み込みしてください。",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "placeMillions": "百万",
+    "blocksDivNoteMasked": "{a} を {b} つのグループに均等に分けます。解くと結果が表示されます。",
+    "statusCheckBorrow": "上のくり下がりを忘れていませんか？上の数字をタップして印をつけましょう。",
+    "statusCheckCarry": "上のくり上がりを忘れていませんか？上のマスをタップして確認しましょう。",
+    "statusSwitchedUndo": "問題を切り替えました。「戻す」で前の途中経過に戻れます。"
   },
   "ko": {
     "name": "한국어",
@@ -604,7 +624,12 @@ const messages = {
     "guideDiv": "나눗셈: **몫·곱·차·비교·내림** 램프를 따라 진행하세요.",
     "guideShare": "공유: **공유**로 현재 문제 링크를 복사합니다.",
     "errorFallback": "문제가 발생했습니다. 새로고침하세요.",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "placeMillions": "백만",
+    "blocksDivNoteMasked": "{a}을(를) {b}개의 같은 묶음으로 나눕니다. 풀면 결과가 공개됩니다.",
+    "statusCheckBorrow": "위에서 받아내림 표시를 잊지 않았나요? 위 숫자를 눌러 표시해 보세요.",
+    "statusCheckCarry": "위에서 받아올림을 잊지 않았나요? 위쪽 받아올림 칸을 눌러 확인해 보세요.",
+    "statusSwitchedUndo": "문제가 바뀌었습니다. 실행 취소로 이전 풀이로 돌아갈 수 있습니다."
   },
   "es": {
     "name": "Español",
@@ -725,7 +750,12 @@ const messages = {
     "guideDiv": "División: sigue los pasos **Coc · Mul · Res · Cmp · Baj**.",
     "guideShare": "Compartir: copia un **enlace directo** al problema.",
     "errorFallback": "Algo falló. Recarga la página.",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Reparte {a} en {b} grupos iguales. Resuelve para ver el resultado.",
+    "statusCheckBorrow": "¿Olvidaste pedir prestado arriba? Toca un dígito superior para tachar y prestar.",
+    "statusCheckCarry": "¿Olvidaste sumar una llevada? Toca la casilla de llevada arriba.",
+    "statusSwitchedUndo": "Problema cambiado. Pulsa Deshacer para volver al anterior."
   },
   "pt": {
     "name": "Português",
@@ -846,7 +876,12 @@ const messages = {
     "guideDiv": "Divisão: siga **Quo · Mul · Sub · Cmp · Bai**.",
     "guideShare": "Compartilhar: copia o **link da conta**.",
     "errorFallback": "Erro inesperado. Recarregue.",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Divida {a} em {b} grupos iguais. Resolva para revelar o resultado.",
+    "statusCheckBorrow": "Esqueceu de emprestar na linha de cima? Toque no dígito superior para riscar.",
+    "statusCheckCarry": "Esqueceu de somar um vai-um? Toque na caixa de transporte acima.",
+    "statusSwitchedUndo": "Problema alterado. Toque em Desfazer para voltar ao anterior."
   },
   "fr": {
     "name": "Français",
@@ -967,7 +1002,12 @@ const messages = {
     "guideDiv": "Division : suivez **Div · Mul · Sou · Cmp · Abs**.",
     "guideShare": "Partage : copiez le **lien du calcul**.",
     "errorFallback": "Une erreur est survenue.",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Partagez {a} en {b} groupes égaux. Résolvez pour voir le résultat.",
+    "statusCheckBorrow": "Avez-vous oublié une retenue en haut ? Touchez un chiffre supérieur pour emprunter.",
+    "statusCheckCarry": "Avez-vous oublié d’ajouter une retenue ? Touchez la case de retenue au-dessus.",
+    "statusSwitchedUndo": "Exercice changé. Touchez Annuler pour revenir au précédent."
   },
   "de": {
     "name": "Deutsch",
@@ -1088,7 +1128,12 @@ const messages = {
     "guideDiv": "Division: **Teil · Mal · Min · Vgl · Her**.",
     "guideShare": "Teilen: **Link zur Aufgabe** kopieren.",
     "errorFallback": "Fehler aufgetreten. Bitte neu laden.",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "placeMillions": "Mio",
+    "blocksDivNoteMasked": "Teile {a} in {b} gleiche Gruppen. Löse die Aufgabe für das Ergebnis.",
+    "statusCheckBorrow": "Hast du oben das Entbündeln vergessen? Tippe auf eine obere Ziffer zum Streichen.",
+    "statusCheckCarry": "Hast du oben einen Übertrag vergessen? Tippe auf das Übertragsfeld.",
+    "statusSwitchedUndo": "Aufgabe gewechselt. Tippe auf Rückgängig für die vorherige Aufgabe."
   },
   "it": {
     "name": "Italiano",
@@ -1209,7 +1254,12 @@ const messages = {
     "guideDiv": "Divisione: segui **Quo · Per · Men · Cfr · Abb**.",
     "guideShare": "Condividi: copia il **link dell’esercizio**.",
     "errorFallback": "Errore imprevisto. Ricarica.",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "placeMillions": "M",
+    "blocksDivNoteMasked": "Dividi {a} in {b} gruppi uguali. Risolvi per vedere il risultato.",
+    "statusCheckBorrow": "Hai dimenticato un prestito in alto? Tocca una cifra in alto per barrarla.",
+    "statusCheckCarry": "Hai dimenticato un riporto? Tocca la casella del riporto in alto.",
+    "statusSwitchedUndo": "Problema cambiato. Tocca Annulla per tornare al precedente."
   },
   "ru": {
     "name": "Русский",
@@ -1330,7 +1380,12 @@ const messages = {
     "guideDiv": "Деление: **Час · Умн · Выч · Срв · Сн**.",
     "guideShare": "Ссылка: скопируйте **адрес примера**.",
     "errorFallback": "Ошибка. Обновите страницу.",
-    "errorReload": "Обновить"
+    "errorReload": "Обновить",
+    "placeMillions": "Млн",
+    "blocksDivNoteMasked": "Разделите {a} на {b} равных групп. Решите задачу, чтобы увидеть результат.",
+    "statusCheckBorrow": "Не забыли занять десяток сверху? Нажмите на верхнюю цифру, чтобы отметить.",
+    "statusCheckCarry": "Не забыли перенос сверху? Нажмите на ячейку переноса над столбцом.",
+    "statusSwitchedUndo": "Задача изменена. Нажмите Отменить, чтобы вернуться к предыдущей."
   },
   "tr": {
     "name": "Türkçe",
@@ -1451,7 +1506,12 @@ const messages = {
     "guideDiv": "Bölme: **Böl · Çar · Çık · Kar · İnd**.",
     "guideShare": "Paylaş: **soru bağlantısını** kopyala.",
     "errorFallback": "Bir hata oluştu. Yenileyin.",
-    "errorReload": "Yenile"
+    "errorReload": "Yenile",
+    "placeMillions": "Mn",
+    "blocksDivNoteMasked": "{a} sayısını {b} eşit gruba ayır. Sonucu görmek için işlemi çöz.",
+    "statusCheckBorrow": "Yukarıdan onluk almayı unuttun mu? İşaretlemek için üstteki rakama dokun.",
+    "statusCheckCarry": "Eldeyi eklemeyi unuttun mu? Üstteki elde kutusuna dokun.",
+    "statusSwitchedUndo": "Soru değişti. Önceki çalışmaya dönmek için Geri Al’a dokun."
   },
   "ar": {
     "name": "العربية",
@@ -1572,7 +1632,12 @@ const messages = {
     "guideDiv": "القسمة: اتبع **قسمة · ضرب · طرح · قارن · أنزل**.",
     "guideShare": "مشاركة: انسخ **رابط المسألة**.",
     "errorFallback": "حدث خطأ. أعد التحميل.",
-    "errorReload": "إعادة التحميل"
+    "errorReload": "إعادة التحميل",
+    "placeMillions": "م",
+    "blocksDivNoteMasked": "قسّم {a} إلى {b} مجموعات متساوية. أكمل الحل لإظهار النتيجة.",
+    "statusCheckBorrow": "هل نسيت الاستلاف من الأعلى؟ اضغط على الرقم العلوي للشطب والاستلاف.",
+    "statusCheckCarry": "هل نسيت إضافة الحمل؟ اضغط على خانة الحمل في الأعلى.",
+    "statusSwitchedUndo": "تم تغيير المسألة. اضغط تراجع للعودة إلى عملك السابق."
   },
   "hi": {
     "name": "हिन्दी",
@@ -1693,7 +1758,12 @@ const messages = {
     "guideDiv": "भाग: **भाग · गुणा · घटा · तुल · उता**।",
     "guideShare": "शेयर: **प्रश्न लिंक** कॉपी करें।",
     "errorFallback": "त्रुटि हुई। फिर से लोड करें।",
-    "errorReload": "रीलोड"
+    "errorReload": "रीलोड",
+    "placeMillions": "द.ला",
+    "blocksDivNoteMasked": "{a} को {b} बराबर समूहों में बाँटें। उत्तर देखने के लिए हल करें।",
+    "statusCheckBorrow": "क्या आप ऊपर से उधार लेना भूल गए? काटने के लिए ऊपर के अंक पर टैप करें।",
+    "statusCheckCarry": "क्या आप हासिल जोड़ना भूल गए? ऊपर हासिल बॉक्स पर टैप करें।",
+    "statusSwitchedUndo": "प्रश्न बदला गया। पिछले कार्य पर लौटने के लिए पूर्ववत दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -1814,7 +1884,12 @@ const messages = {
     "guideDiv": "ভাগ: **ভাগ · গুণ · বিয় · তুল · নাম**।",
     "guideShare": "শেয়ার: **প্রশ্নের লিংক** কপি করুন।",
     "errorFallback": "ত্রুটি হয়েছে। রিলোড করুন।",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "placeMillions": "মি",
+    "blocksDivNoteMasked": "{a}-কে {b}টি সমান দলে ভাগ করুন। ফল দেখতে সমাধান করুন।",
+    "statusCheckBorrow": "উপরে ধার নিতে ভুলে গেছেন কি? চিহ্নিত করতে উপরের অঙ্কে ট্যাপ করুন।",
+    "statusCheckCarry": "হাতে থাকা সংখ্যা যোগ করতে ভুলে গেছেন কি? উপরের ঘরে ট্যাপ করুন।",
+    "statusSwitchedUndo": "অঙ্ক বদলানো হয়েছে। আগের কাজে ফিরতে আনডু ট্যাপ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1935,7 +2010,12 @@ const messages = {
     "guideDiv": "Pembagian: **Bag · Kal · Kur · Bnd · Tur**.",
     "guideShare": "Bagikan: salin **tautan soal**.",
     "errorFallback": "Terjadi kesalahan. Muat ulang.",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "placeMillions": "Jt",
+    "blocksDivNoteMasked": "Bagi {a} menjadi {b} kelompok sama besar. Selesaikan untuk melihat hasil.",
+    "statusCheckBorrow": "Lupa meminjam dari kolom kiri? Ketuk angka atas untuk mencoret & meminjam.",
+    "statusCheckCarry": "Lupa menambahkan simpanan? Ketuk kotak simpanan di atas kolom.",
+    "statusSwitchedUndo": "Soal diganti. Ketuk Urungkan untuk kembali ke soal sebelumnya."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2056,7 +2136,12 @@ const messages = {
     "guideDiv": "Phép chia: **Chia · Nhân · Trừ · So · Hạ**.",
     "guideShare": "Chia sẻ: chép **liên kết bài toán**.",
     "errorFallback": "Có lỗi xảy ra. Hãy tải lại.",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "placeMillions": "Tr",
+    "blocksDivNoteMasked": "Chia {a} thành {b} nhóm đều nhau. Giải xong để xem kết quả.",
+    "statusCheckBorrow": "Bạn có quên mượn ở hàng trên không? Chạm vào chữ số phía trên để gạch mượn.",
+    "statusCheckCarry": "Bạn có quên cộng số nhớ không? Chạm vào ô nhớ phía trên.",
+    "statusSwitchedUndo": "Đã đổi bài. Chạm Hoàn tác để quay lại bài trước."
   },
   "th": {
     "name": "ไทย",
@@ -2177,7 +2262,12 @@ const messages = {
     "guideDiv": "การหารยาว: **หาร · คูณ · ลบ · เทียบ · ชัก**",
     "guideShare": "แชร์: คัดลอก **ลิงก์โจทย์** ได้ทันที",
     "errorFallback": "เกิดข้อผิดพลาด กรุณาโหลดใหม่",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "placeMillions": "ล้าน",
+    "blocksDivNoteMasked": "แบ่ง {a} เป็น {b} กลุ่มเท่า ๆ กัน แก้โจทย์เพื่อดูผลลัพธ์",
+    "statusCheckBorrow": "ลืมยืมจากหลักด้านซ้ายหรือเปล่า? แตะตัวเลขด้านบนเพื่อขีดฆ่าและยืม",
+    "statusCheckCarry": "ลืมบวกตัวทดหรือเปล่า? แตะช่องตัวทดด้านบน",
+    "statusSwitchedUndo": "เปลี่ยนโจทย์แล้ว แตะเลิกทำเพื่อกลับไปข้อเดิม"
   }
 };
 

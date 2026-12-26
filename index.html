@@ -32,7 +32,6 @@
         <small id="version" class="version-stamp" dir="ltr"></small>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -56,14 +55,13 @@
         <button id="newBtn" type="button" class="chip-btn" data-text="actNew">New</button>
         <button id="customBtn" type="button" class="chip-btn" data-text="actCustom" aria-haspopup="dialog">Custom</button>
         <button id="blocksToggle" type="button" class="chip-btn" data-text="actBlocks" aria-pressed="false" aria-controls="blocksPanel">Blocks</button>
-        <button id="shareBtn" type="button" class="chip-btn chip-accent" data-text="actShare">Share</button>
+        <button id="shareBtn" type="button" class="chip-btn" data-text="actShare">Share</button>
       </div>
     </nav>
 
     <div class="workspace">
       <section class="notebook-card" aria-label="Column math worksheet">
         <div class="sheet-meta">
-          <div id="equationBadge" class="equation-badge" dir="ltr">1000 − 237</div>
           <div class="sheet-mini-actions">
             <button id="undoBtn" type="button" class="mini-btn" data-text="actUndo" disabled>Undo</button>
             <button id="hintBtn" type="button" class="mini-btn" data-text="actHint">Step</button>
@@ -158,6 +156,10 @@
 
     <section class="help-section">
       <h3 data-text="prefTitle">Preferences</h3>
+      <label class="pref-row pref-lang">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
       <label class="pref-row">
         <span data-text="prefSound">Tactile pencil &amp; chime sound</span>
         <input id="prefSound" type="checkbox" checked>
@@ -216,7 +218,7 @@
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
   <div id="errorBanner" class="error-banner" role="alert" hidden>
     <span id="errorBannerText" data-text="errorFallback">Something went wrong. Your progress is safe.</span>
     <button id="errorReloadBtn" type="button" class="chip-btn" data-text="errorReload">Reload</button>

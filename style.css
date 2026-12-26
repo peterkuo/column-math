@@ -19,6 +19,7 @@
   --pv3: #39487a; --pv3-bg: #eef0f8; --pv3-bd: #bdc5de; /* Thousands 千 */
   --pv4: #6a425c; --pv4-bg: #f6eef3; --pv4-bd: #d5bacb; /* 10-Thousands 萬 */
   --pv5: #455259; --pv5-bg: #f0f3f4; --pv5-bd: #c2ccd1; /* 100-Thousands 十萬 */
+  --pv6: #5b4b3a; --pv6-bg: #f4f1ec; --pv6-bd: #d1c5b6; /* Millions 百萬 */
 
   --top-gap: 40px;
   --cell-size: clamp(2.45rem, 11.4vw, 3.65rem);
@@ -272,22 +273,9 @@ button:active:not(:disabled) {
 .sheet-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.equation-badge {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 1.02rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #f1eee4;
-  border: 1px solid var(--line);
-  letter-spacing: 0.02em;
-  user-select: text;
 }
 
 .sheet-mini-actions {
@@ -415,6 +403,7 @@ button:active:not(:disabled) {
 .pv-3 { --pc: var(--pv3); --pc-bg: var(--pv3-bg); --pc-bd: var(--pv3-bd); }
 .pv-4 { --pc: var(--pv4); --pc-bg: var(--pv4-bg); --pc-bd: var(--pv4-bd); }
 .pv-5 { --pc: var(--pv5); --pc-bg: var(--pv5-bg); --pc-bd: var(--pv5-bd); }
+.pv-6 { --pc: var(--pv6); --pc-bg: var(--pv6-bg); --pc-bd: var(--pv6-bd); }
 
 .pv-head {
   color: var(--pc);
@@ -1080,6 +1069,11 @@ dialog::backdrop {
   accent-color: var(--accent);
 }
 
+.pref-lang select {
+  min-height: 44px;
+  padding: 0 10px;
+}
+
 .guide-p {
   margin: 0 0 8px;
   font-size: 0.92rem;
@@ -1230,9 +1224,12 @@ footer {
 footer summary { color: var(--accent); cursor: pointer; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Non-layout-shifting Toast */
+/* Non-layout-shifting Top-Layer Toast */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -1275,6 +1272,20 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 430px) {
   :root {
     --cell-size: clamp(2.15rem, 11.8vw, 2.95rem);
+  }
+  .shell {
+    gap: 8px;
+  }
+  .notebook-card {
+    padding: 10px 10px 10px;
+    gap: 8px;
+  }
+  .keypad-card {
+    padding: 10px;
+    gap: 6px;
+  }
+  .key-btn {
+    min-height: 46px;
   }
   .board {
     column-gap: 3px;
