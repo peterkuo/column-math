@@ -50,3 +50,5 @@ node ../webapp-kit/tools/stability-smoke.mjs column-math
 - 本輪為 `v001 · Beta` 試作首版，待實機驗證：iPhone／iPad Safari 主畫面獨立視窗頂端安全區清晰度、Android Chrome 安裝與鍵盤遮擋、`file://` 單檔離線開啟實測與 Siri 捷徑需求評估。
 - 目前 GitHub CLI OAuth 權杖未含 `workflow` scope，故本版未納入 `.github/workflows/verify.yml`；待授權 `gh auth refresh -s workflow` 後可補回 GitHub Actions 自動化驗證。
 - 轉正式版（移除 `Beta` 標記）前，須依 `webapp-kit/docs/PERSONA-QA.md` 執行 5 角色黑盒假人驗貨。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
